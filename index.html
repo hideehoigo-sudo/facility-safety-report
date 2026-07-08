@@ -128,7 +128,16 @@
         .target-glow { box-shadow: 0 0 20px rgba(255,255,255,0.6); border-color: #fff;}
 
         /* 無效的電札 */
-        .breaker-container { z-index: 10; display: flex; flex-direction: column; align-items: center; }
+        .breaker-container {
+            position: absolute;
+            top: 88px;
+            left: 32px;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+        }
         .breaker-switch {
             width: 60px; height: 120px; background: #2c2c2e; border: 3px solid #48484a;
             border-radius: 8px; position: relative; cursor: pointer; box-shadow: inset 0 0 10px #000;
@@ -165,22 +174,127 @@
         #game2 { background: #2a2d34; }
         .pipe-system {
             position: relative;
-            width: 600px; height: 300px;
+            width: 780px; height: 320px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="%23cccccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>') 16 16, auto;
         }
         .main-pipe {
-            width: 500px; height: 40px;
+            width: 560px; height: 44px;
             background: linear-gradient(to bottom, #8e8e93, #48484a, #8e8e93);
-            border-radius: 5px;
+            border-radius: 6px;
             position: relative;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            box-shadow: inset 0 4px 5px rgba(255,255,255,0.18), inset 0 -5px 8px rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .pipe-flange {
+            position: absolute;
+            top: -12px;
+            width: 28px;
+            height: 68px;
+            background: linear-gradient(to right, #c1c1c6, #5b5c61 48%, #9b9ca2);
+            border: 3px solid #34353a;
+            box-shadow: inset 0 0 8px rgba(255,255,255,0.15), 0 6px 12px rgba(0,0,0,0.35);
+        }
+        .pipe-flange.left {
+            left: -25px;
+            border-radius: 12px 3px 3px 12px;
+        }
+        .pipe-flange.right {
+            right: -20px;
+            border-radius: 3px 10px 10px 3px;
+        }
+        .pipe-thread {
+            position: absolute;
+            right: -44px;
+            top: 4px;
+            width: 42px;
+            height: 36px;
+            background:
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0 4px, transparent 4px 9px),
+                linear-gradient(to bottom, #9b9ca2, #505157, #9b9ca2);
+            border: 2px solid #34353a;
+            border-left: 0;
+        }
+        .faucet {
+            position: absolute;
+            right: -142px;
+            top: -70px;
+            width: 150px;
+            height: 138px;
+            pointer-events: none;
+        }
+        .faucet-neck {
+            position: absolute;
+            left: 6px;
+            top: 76px;
+            width: 64px;
+            height: 34px;
+            background: linear-gradient(to bottom, #d0d0d5, #666970 52%, #b9bbc1);
+            border: 3px solid #34353a;
+            border-left: 0;
+            border-radius: 0 16px 16px 0;
+            box-shadow: inset 0 3px 5px rgba(255,255,255,0.16);
+        }
+        .faucet-body {
+            position: absolute;
+            left: 52px;
+            top: 48px;
+            width: 46px;
+            height: 62px;
+            background: linear-gradient(to right, #f0c55a, #9b6d15 48%, #dbab36);
+            border: 3px solid #5d3b09;
+            border-radius: 12px;
+            box-shadow: inset 0 4px 7px rgba(255,255,255,0.24), 0 7px 14px rgba(0,0,0,0.35);
+        }
+        .faucet-spout {
+            position: absolute;
+            left: 86px;
+            top: 82px;
+            width: 52px;
+            height: 34px;
+            border: 12px solid #d9a62f;
+            border-left: 0;
+            border-bottom: 0;
+            border-radius: 0 20px 0 0;
+            box-shadow: inset -3px 3px 0 rgba(255,255,255,0.22);
+        }
+        .faucet-mouth {
+            position: absolute;
+            right: 0;
+            bottom: 3px;
+            width: 26px;
+            height: 18px;
+            background: linear-gradient(to bottom, #f0c55a, #8d6011);
+            border: 3px solid #5d3b09;
+            border-radius: 0 0 8px 8px;
+        }
+        .faucet-handle {
+            position: absolute;
+            left: 42px;
+            top: 18px;
+            width: 66px;
+            height: 18px;
+            background: linear-gradient(to bottom, #ff594f, #9d201b);
+            border: 3px solid #5d1310;
+            border-radius: 12px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.35);
+        }
+        .faucet-handle::after {
+            content: '';
+            position: absolute;
+            left: 22px;
+            top: 12px;
+            width: 16px;
+            height: 28px;
+            background: linear-gradient(to bottom, #d9a62f, #8d6011);
+            border: 3px solid #5d3b09;
+            border-top: 0;
+            border-radius: 0 0 8px 8px;
         }
         .valve-part {
             position: absolute;
-            top: -20px;
+            top: -18px;
             width: 60px; height: 80px;
             background: linear-gradient(to right, #b87333, #8a5a22, #b87333);
             border-radius: 8px;
@@ -193,9 +307,9 @@
         .valve-part:hover { filter: brightness(1.2); }
         .valve-part:active { transform: scale(0.95); }
         
-        #nut-left { left: 100px; }
-        #nut-right { right: 100px; }
-        #valve-center { left: 220px; top: -40px; width: 60px; height: 60px; border-radius: 50%; background: #d4af37; }
+        #nut-left { left: 95px; }
+        #nut-right { right: 130px; }
+        #valve-center { left: 250px; top: -40px; width: 60px; height: 60px; border-radius: 50%; background: #d4af37; }
         
         .leaking-left #nut-left::after, .leaking-right #nut-right::after, .leaking-center #valve-center::after {
             content: ''; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
@@ -335,6 +449,14 @@
 
     <div id="game1" class="game-scene">
         <button class="btn-back" onclick="backToMenu()">返回選單</button>
+        <div class="breaker-container">
+            <div style="color: #ccc; margin-bottom: 0; font-size: 14px; font-weight:bold;">總電源</div>
+            <div class="breaker-switch" id="game1-breaker" onclick="toggleBreaker()">
+                <div class="switch-handle" id="switch-handle"></div>
+                <div style="position:absolute; top: -25px; width: 100%; text-align:center; color: var(--neon-red); font-weight:bold; font-size: 14px;">ON</div>
+                <div style="position:absolute; bottom: -25px; width: 100%; text-align:center; color: #888; font-weight:bold; font-size: 14px;">OFF</div>
+            </div>
+        </div>
         <div id="game1-container">
             <svg id="wire-canvas">
                 <path d="M 120 100 C 400 120, 400 120, 680 100" class="wire red-wire"/>
@@ -344,15 +466,6 @@
             <div class="node-col left-col">
                 <div class="term-node red" id="node-red-L"></div>
                 <div class="term-node white" id="node-white-L"></div>
-            </div>
-
-            <div class="breaker-container">
-                <div style="color: #ccc; margin-bottom: 10px; font-size: 14px; font-weight:bold;">總電源</div>
-                <div class="breaker-switch" id="game1-breaker" onclick="toggleBreaker()">
-                    <div class="switch-handle" id="switch-handle"></div>
-                    <div style="position:absolute; top: -25px; width: 100%; text-align:center; color: var(--neon-red); font-weight:bold; font-size: 14px;">ON</div>
-                    <div style="position:absolute; bottom: -25px; width: 100%; text-align:center; color: #888; font-weight:bold; font-size: 14px;">OFF</div>
-                </div>
             </div>
 
             <div class="node-col right-col">
@@ -369,9 +482,19 @@
         <button class="btn-back" onclick="backToMenu()">返回選單</button>
         <div class="pipe-system leaking-left" id="pipe-sys">
             <div class="main-pipe">
+                <div class="pipe-flange left"></div>
+                <div class="pipe-flange right"></div>
+                <div class="pipe-thread"></div>
                 <div class="valve-part" id="nut-left" onclick="hitValve('left')"></div>
                 <div class="valve-part" id="valve-center" onclick="hitValve('center')"></div>
                 <div class="valve-part" id="nut-right" onclick="hitValve('right')"></div>
+                <div class="faucet" aria-hidden="true">
+                    <div class="faucet-neck"></div>
+                    <div class="faucet-body"></div>
+                    <div class="faucet-spout"></div>
+                    <div class="faucet-mouth"></div>
+                    <div class="faucet-handle"></div>
+                </div>
             </div>
         </div>
         <div class="flood-overlay">
