@@ -85,6 +85,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
         .active-scene { display: flex; }
         
@@ -104,7 +107,8 @@
         #game1-container {
             position: relative;
             width: 800px; height: 400px;
-            background: #111215;
+            background: rgba(17, 18, 21, 0.84);
+            backdrop-filter: blur(1px);
             border: 4px solid #2c2d35;
             border-radius: 12px;
             display: flex;
@@ -171,7 +175,17 @@
         #drag-handle:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.1); }
 
         /* ---------------- 第二關：三角凡而 ---------------- */
-        #game2 { background: #2a2d34; }
+        #game1 {
+            background-image:
+                linear-gradient(rgba(8, 9, 12, 0.22), rgba(8, 9, 12, 0.46)),
+                url('assets/backgrounds/game1-electrical-panel.png');
+        }
+
+        #game2 {
+            background-image:
+                linear-gradient(rgba(14, 16, 19, 0.28), rgba(14, 16, 19, 0.48)),
+                url('assets/backgrounds/game2-restroom.png');
+        }
         .pipe-system {
             position: relative;
             width: 780px; height: 320px;
@@ -337,7 +351,12 @@
         @keyframes flood-in { to { opacity: 1; } }
 
         /* ---------------- 第三關：天花板盲盒 ---------------- */
-        #game3 { background: #1c1c1c; perspective: 1000px; }
+        #game3 {
+            perspective: 1000px;
+            background-image:
+                linear-gradient(rgba(8, 9, 11, 0.25), rgba(8, 9, 11, 0.55)),
+                url('assets/backgrounds/game3-office.png');
+        }
         .ceiling-grid {
             display: grid;
             grid-template-columns: repeat(3, 160px);
