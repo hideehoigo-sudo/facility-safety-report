@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>機電工務日常 - 崩潰三部曲</title>
+    <style>
+        :root {
+            --bg-dark: #0f1015;
+            --panel-bg: #1a1b20;
+            --neon-red: #ff3b30;
+            --neon-blue: #0a84ff;
+            --water-blue: #40c8fa;
+            --text-main: #e5e5ea;
+            --text-muted: #8e8e93;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 主選單 */
+        #main-menu {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e1f26, #0f1015);
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+        
+        .menu-title {
+            font-size: 32px;
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .level-card {
+            width: 260px;
+            height: 360px;
+            background: linear-gradient(145deg, #24252b, #191a1f);
+            border: 2px solid #333;
+            border-radius: 16px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .level-card:hover {
+            transform: translateY(-10px);
+            border-color: #555;
+            box-shadow: 0 15px 40px rgba(255,255,255,0.1);
+        }
+
+        .level-icon { font-size: 60px; margin-bottom: 20px; }
+        .level-title { font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #fff; }
+        .level-desc { font-size: 14px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+        /* 遊戲共用容器 */
+        .game-scene {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .active-scene { display: flex; }
+        
+        .btn-back {
+            position: absolute;
+            top: 30px; left: 30px;
+            padding: 10px 20px;
+            background: #2c2c2e;
+            color: #fff;
+            border: 1px solid #48484a;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        /* ---------------- 第一關：接電線 ---------------- */
+        #game1-container {
+            position: relative;
+            width: 800px; height: 400px;
+            background: #111215;
+            border: 4px solid #2c2d35;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 80px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+        }
+        
+        .node-col { display: flex; flex-direction: column; gap: 120px; z-index: 10; }
+        
+        .term-node {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: #1e1f24;
+            border: 4px solid #48484a;
+            position: relative;
+        }
+        .term-node.red { border-color: var(--neon-red); box-shadow: 0 0 15px rgba(255,59,48,0.4); }
+        .term-node.white { border-color: #ccc; }
+        .target-glow { box-shadow: 0 0 20px rgba(255,255,255,0.6); border-color: #fff;}
+
+        /* 無效的電札 */
+        .breaker-container { z-index: 10; display: flex; flex-direction: column; align-items: center; }
+        .breaker-switch {
+            width: 60px; height: 120px; background: #2c2c2e; border: 3px solid #48484a;
+            border-radius: 8px; position: relative; cursor: pointer; box-shadow: inset 0 0 10px #000;
+        }
+        .switch-handle {
+            width: 44px; height: 50px; background: var(--neon-red); border-radius: 5px;
+            position: absolute; left: 5px; top: 5px; transition: top 0.2s, background 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        .breaker-switch.off .switch-handle {
+            top: 59px; background: #555;
+        }
+
+        /* 電線 SVG 畫布 */
+        #wire-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+        .wire { fill: none; stroke-width: 8; stroke-linecap: round; }
+        .wire.red-wire { stroke: var(--neon-red); filter: drop-shadow(0 0 5px rgba(255,59,48,0.5)); }
+        .wire.white-wire { stroke: #e5e5ea; filter: drop-shadow(0 0 3px rgba(255,255,255,0.3)); }
+        
+        #drag-handle {
+            position: absolute;
+            width: 30px; height: 30px;
+            background: #e5e5ea;
+            border: 4px solid #8e8e93;
+            border-radius: 50%;
+            cursor: grab;
+            z-index: 20;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        #drag-handle:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.1); }
+
+        /* ---------------- 第二關：三角凡而 ---------------- */
+        #game2 { background: #2a2d34; }
+        .pipe-system {
+            position: relative;
+            width: 600px; height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="%23cccccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>') 16 16, auto;
+        }
+        .main-pipe {
+            width: 500px; height: 40px;
+            background: linear-gradient(to bottom, #8e8e93, #48484a, #8e8e93);
+            border-radius: 5px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .valve-part {
+            position: absolute;
+            top: -20px;
+            width: 60px; height: 80px;
+            background: linear-gradient(to right, #b87333, #8a5a22, #b87333);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #5c3a11;
+            transition: transform 0.2s;
+        }
+        .valve-part:hover { filter: brightness(1.2); }
+        .valve-part:active { transform: scale(0.95); }
+        
+        #nut-left { left: 100px; }
+        #nut-right { right: 100px; }
+        #valve-center { left: 220px; top: -40px; width: 60px; height: 60px; border-radius: 50%; background: #d4af37; }
+        
+        .leaking-left #nut-left::after, .leaking-right #nut-right::after, .leaking-center #valve-center::after {
+            content: ''; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 26px;
+            background: var(--water-blue);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: drip 0.7s infinite ease-in;
+            box-shadow: 0 0 12px rgba(64, 200, 250, 0.9);
+        }
+
+        @keyframes drip {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, 120px) scale(1.3); opacity: 0; }
+        }
+
+        .flood-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(64, 200, 250, 0.9);
+            z-index: 200;
+            opacity: 0; pointer-events: none;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .flooding .flood-overlay { animation: flood-in 0.3s forwards; }
+        .flooding .main-pipe { animation: screen-shake 0.1s infinite; }
+        @keyframes flood-in { to { opacity: 1; } }
+
+        /* ---------------- 第三關：天花板盲盒 ---------------- */
+        #game3 { background: #1c1c1c; perspective: 1000px; }
+        .ceiling-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 160px);
+            grid-template-rows: repeat(2, 160px);
+            gap: 10px;
+            background: #333;
+            padding: 15px;
+            border: 4px solid #222;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            transform: rotateX(45deg) scale(1.2);
+            transform-style: preserve-3d;
+        }
+        .ceiling-tile {
+            background: #e0e0e0;
+            border: 1px solid #999;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            position: relative;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .ceiling-tile:hover { filter: brightness(0.9); }
+        .ceiling-tile.open { transform: rotateX(85deg); pointer-events: none; }
+        
+        /* 掉落物獨立特效層 (確保往下掉且正對視角) */
+        .falling-surprise {
+            position: fixed;
+            font-size: 60px;
+            z-index: 1000;
+            pointer-events: none;
+            animation: fall-straight-down 1.2s ease-in forwards;
+        }
+        @keyframes fall-straight-down {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .void-darkness {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 300;
+            opacity: 0; pointer-events: none;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 2s;
+        }
+        .red-eyes-active .void-darkness { opacity: 1; pointer-events: auto; }
+        
+        .red-eyes { display: flex; gap: 40px; opacity: 0; transition: opacity 3s 1s; }
+        .red-eyes-active .red-eyes { opacity: 1; }
+        .eye {
+            width: 20px; height: 10px; background: #ff0000; border-radius: 50%;
+            box-shadow: 0 0 30px 10px rgba(255,0,0,0.8); animation: blink 4s infinite;
+        }
+        @keyframes blink { 0%, 96%, 98% { transform: scaleY(1); } 97%, 99% { transform: scaleY(0.1); } }
+
+        /* ---------------- 共用 Game Over Modal ---------------- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: #23252a; border: 2px solid var(--neon-red); border-radius: 16px;
+            padding: 40px; text-align: center; max-width: 500px;
+        }
+        .modal-content h2 { color: var(--neon-red); margin-bottom: 20px; font-size: 30px; }
+        .modal-content p { line-height: 1.6; margin-bottom: 30px; font-size: 16px; }
+        .btn-restart {
+            padding: 12px 30px; background: #333; color: #fff; border: 1px solid #555;
+            border-radius: 8px; cursor: pointer; font-size: 16px; transition: 0.2s;
+        }
+        .btn-restart:hover { background: #555; }
+
+        .shock-flash { position: fixed; top:0; left:0; width:100%; height:100%; background:#fff; opacity:0; pointer-events:none; z-index:999; }
+        body.shocked { animation: screen-shake 0.15s infinite; }
+        body.shocked .shock-flash { animation: flash-anim 0.1s infinite; }
+        @keyframes screen-shake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(4px, 4px) rotate(1deg); }
+            50% { transform: translate(-4px, -2px) rotate(-1deg); }
+            75% { transform: translate(-2px, 4px); }
+        }
+        @keyframes flash-anim { 0%, 100% { opacity: 0; } 50% { opacity: 0.9; background: #bbf2ff; } }
+    </style>
+</head>
+<body>
+
+    <div id="main-menu">
+        <h1 class="menu-title">機電工務日常</h1>
+        <div class="cards-container">
+            <div class="level-card" onclick="startScene('game1')">
+                <div class="level-icon">⚡</div>
+                <div class="level-title">1. 常規線路復歸</div>
+                <div class="level-desc">紅線已預接。<br>請拿起白線端子，拖曳至右側白點完成迴路。</div>
+            </div>
+            <div class="level-card" onclick="startScene('game2')">
+                <div class="level-icon">🔧</div>
+                <div class="level-title">2. 三角凡而的逆襲</div>
+                <div class="level-desc">抓漏是門藝術。<br>拿起扳手，把漏水的地方鎖緊就好...對吧？</div>
+            </div>
+            <div class="level-card" onclick="startScene('game3')">
+                <div class="level-icon">📦</div>
+                <div class="level-title">3. 天花板盲盒</div>
+                <div class="level-desc">尋找隱藏的弱電盒。<br>推開輕鋼架天花板，看看上面藏了什麼驚喜。</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game1" class="game-scene">
+        <button class="btn-back" onclick="backToMenu()">返回選單</button>
+        <div id="game1-container">
+            <svg id="wire-canvas">
+                <path d="M 120 100 C 400 120, 400 120, 680 100" class="wire red-wire"/>
+                <path id="dynamic-white-wire" d="M 120 300 C 200 300, 200 300, 120 300" class="wire white-wire"/>
+            </svg>
+            
+            <div class="node-col left-col">
+                <div class="term-node red" id="node-red-L"></div>
+                <div class="term-node white" id="node-white-L"></div>
+            </div>
+
+            <div class="breaker-container">
+                <div style="color: #ccc; margin-bottom: 10px; font-size: 14px; font-weight:bold;">總電源</div>
+                <div class="breaker-switch" id="game1-breaker" onclick="toggleBreaker()">
+                    <div class="switch-handle" id="switch-handle"></div>
+                    <div style="position:absolute; top: -25px; width: 100%; text-align:center; color: var(--neon-red); font-weight:bold; font-size: 14px;">ON</div>
+                    <div style="position:absolute; bottom: -25px; width: 100%; text-align:center; color: #888; font-weight:bold; font-size: 14px;">OFF</div>
+                </div>
+            </div>
+
+            <div class="node-col right-col">
+                <div class="term-node red" id="node-red-R"></div>
+                <div class="term-node white" id="node-white-R"></div>
+            </div>
+            
+            <div id="drag-handle"></div>
+        </div>
+        <div class="shock-flash"></div>
+    </div>
+
+    <div id="game2" class="game-scene">
+        <button class="btn-back" onclick="backToMenu()">返回選單</button>
+        <div class="pipe-system leaking-left" id="pipe-sys">
+            <div class="main-pipe">
+                <div class="valve-part" id="nut-left" onclick="hitValve('left')"></div>
+                <div class="valve-part" id="valve-center" onclick="hitValve('center')"></div>
+                <div class="valve-part" id="nut-right" onclick="hitValve('right')"></div>
+            </div>
+        </div>
+        <div class="flood-overlay">
+            <h1 style="color: #fff; text-shadow: 0 0 20px #000; font-size: 60px;">水舞間開幕！</h1>
+        </div>
+    </div>
+
+    <div id="game3" class="game-scene">
+        <button class="btn-back" onclick="backToMenu()">返回選單</button>
+        <div class="ceiling-grid" id="ceiling-grid">
+            </div>
+        
+        <div class="void-darkness">
+            <div class="red-eyes">
+                <div class="eye"></div>
+                <div class="eye"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2 id="modal-title">GAME OVER</h2>
+            <p id="modal-desc"></p>
+            <button class="btn-restart" onclick="backToMenu()">回休息室</button>
+        </div>
+    </div>
+
+    <script>
+        function startScene(id) {
+            document.getElementById('main-menu').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('main-menu').style.display = 'none';
+                document.querySelectorAll('.game-scene').forEach(el => el.classList.remove('active-scene'));
+                document.getElementById(id).classList.add('active-scene');
+                
+                if(id === 'game1') initGame1();
+                if(id === 'game2') initGame2();
+                if(id === 'game3') initGame3();
+            }, 300);
+        }
+
+        function backToMenu() {
+            document.body.className = '';
+            document.getElementById('gameOverModal').classList.remove('show');
+            document.querySelectorAll('.game-scene').forEach(el => el.classList.remove('active-scene'));
+            
+            // 清除天花板掉落的暫存圖案
+            document.querySelectorAll('.falling-surprise').forEach(el => el.remove());
+
+            const menu = document.getElementById('main-menu');
+            menu.style.display = 'flex';
+            setTimeout(() => menu.style.opacity = '1', 50);
+        }
+
+        function showModal(title, desc) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerHTML = desc;
+            document.getElementById('gameOverModal').classList.add('show');
+        }
+
+        // ---------------- 第一關 ----------------
+        let isDragging = false;
+        let isBreakerOn = true;
+
+        function toggleBreaker() {
+            isBreakerOn = !isBreakerOn;
+            const b = document.getElementById('game1-breaker');
+            if (isBreakerOn) b.classList.remove('off');
+            else b.classList.add('off');
+        }
+
+        function initGame1() {
+            // 重置電札
+            isBreakerOn = true;
+            document.getElementById('game1-breaker').classList.remove('off');
+
+            const handle = document.getElementById('drag-handle');
+            const wire = document.getElementById('dynamic-white-wire');
+            const targetNode = document.getElementById('node-white-R');
+            const container = document.getElementById('game1-container');
+            
+            const startX = 120; 
+            const startY = 300;
+            
+            handle.style.left = startX + 'px';
+            handle.style.top = startY + 'px';
+            wire.setAttribute('d', `M ${startX} ${startY} C ${startX+50} ${startY}, ${startX+50} ${startY}, ${startX} ${startY}`);
+            
+            targetNode.classList.add('target-glow');
+
+            handle.onmousedown = (e) => { isDragging = true; };
+
+            window.onmousemove = (e) => {
+                if (!isDragging) return;
+                
+                const rect = container.getBoundingClientRect();
+                let mouseX = e.clientX - rect.left;
+                let mouseY = e.clientY - rect.top;
+                
+                mouseX = Math.max(0, Math.min(mouseX, rect.width));
+                mouseY = Math.max(0, Math.min(mouseY, rect.height));
+
+                handle.style.left = mouseX + 'px';
+                handle.style.top = mouseY + 'px';
+                
+                const cpX = (startX + mouseX) / 2;
+                const cpY = Math.max(startY, mouseY) + 50; 
+                wire.setAttribute('d', `M ${startX} ${startY} Q ${cpX} ${cpY} ${mouseX} ${mouseY}`);
+                
+                const dist = Math.hypot(mouseX - 680, mouseY - 300);
+                if (dist < 40) {
+                    targetNode.style.background = '#fff';
+                } else {
+                    targetNode.style.background = '#1e1f24';
+                }
+            };
+
+            window.onmouseup = (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                
+                const rect = container.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+                
+                const dist = Math.hypot(mouseX - 680, mouseY - 300);
+                if (dist < 40) {
+                    handle.style.left = '680px';
+                    handle.style.top = '300px';
+                    wire.setAttribute('d', `M ${startX} ${startY} Q 400 350 680 300`);
+                    triggerShock();
+                } else {
+                    handle.style.transition = 'all 0.3s';
+                    handle.style.left = startX + 'px';
+                    handle.style.top = startY + 'px';
+                    wire.style.transition = 'all 0.3s';
+                    wire.setAttribute('d', `M ${startX} ${startY} C ${startX+50} ${startY}, ${startX+50} ${startY}, ${startX} ${startY}`);
+                    setTimeout(() => {
+                        handle.style.transition = '';
+                        wire.style.transition = '';
+                    }, 300);
+                }
+            };
+        }
+
+        function triggerShock() {
+            document.body.classList.add('shocked');
+            setTimeout(() => {
+                document.body.classList.remove('shocked');
+                
+                if (!isBreakerOn) {
+                    showModal("致命短路 (惡意 Bypass)", "啪！！！強烈電流把你彈飛！<br><br>你以為關了總開關就安全了嗎？線路早就被上一任亂改成 Bypass（繞過開關）直通了！<br>盲目相信電札的你，直接 Game Over！");
+                } else {
+                    showModal("致命短路", "啪！！！<br><br>你連中間的電札都沒關就直接活電接線？<br>電線不是連連看，活電作業不戴絕緣手套，直接 Game Over！");
+                }
+            }, 1000);
+        }
+
+        // ---------------- 第二關 ----------------
+        let valveState = 0;
+        function initGame2() {
+            valveState = 0;
+            const sys = document.getElementById('pipe-sys');
+            sys.className = 'pipe-system leaking-left';
+            document.body.classList.remove('flooding');
+            
+            document.getElementById('valve-center').style.transform = '';
+            document.getElementById('valve-center').style.opacity = '1';
+        }
+
+        function hitValve(part) {
+            const sys = document.getElementById('pipe-sys');
+            if (valveState === 0 && part === 'left') {
+                valveState = 1;
+                sys.className = 'pipe-system leaking-right';
+            } else if (valveState === 1 && part === 'right') {
+                valveState = 2;
+                sys.className = 'pipe-system leaking-center';
+            } else if (valveState === 2 && part === 'center') {
+                document.getElementById('valve-center').style.transform = 'translateY(-100px) rotate(45deg) scale(0)';
+                document.getElementById('valve-center').style.opacity = '0';
+                
+                document.body.classList.add('flooding');
+                setTimeout(() => {
+                    showModal("水舞間大怒神", "啪！喀啦！<br><br>陳年金屬疲勞，三角凡而直接被你扭斷頭了！<br>現在整個機房都是高壓噴射自來水，準備寫悔過書吧。");
+                }, 1500);
+            }
+        }
+
+        // ---------------- 第三關 ----------------
+        let openedTiles = 0;
+        const surprises = ['🐀', '🪳', '🔧', '🪨', '🕷️', '💧'];
+        
+        function initGame3() {
+            openedTiles = 0;
+            document.body.classList.remove('red-eyes-active');
+            const grid = document.getElementById('ceiling-grid');
+            grid.innerHTML = '';
+            
+            surprises.sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < 6; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'ceiling-tile';
+                
+                tile.onclick = () => {
+                    if (tile.classList.contains('open')) return;
+                    tile.classList.add('open');
+                    openedTiles++;
+                    
+                    // 獨立生成掉落物，使其在 2D 畫面上垂直落下，不受 3D 透視干擾
+                    const rect = tile.getBoundingClientRect();
+                    const faller = document.createElement('div');
+                    faller.className = 'falling-surprise';
+                    faller.innerText = surprises[i];
+                    faller.style.left = (rect.left + rect.width / 2 - 30) + 'px'; // 30 是字體一半，置中
+                    faller.style.top = (rect.top + rect.height / 2 - 30) + 'px';
+                    document.body.appendChild(faller);
+
+                    // 清除掉落物DOM
+                    setTimeout(() => faller.remove(), 1200);
+
+                    if (openedTiles >= 3) {
+                        setTimeout(() => {
+                            document.body.classList.add('red-eyes-active');
+                            setTimeout(() => {
+                                showModal("深淵的凝視", "你在輕鋼架上方深黑的夾層中看到了什麼？<br>牠也正在看著你...<br><br>(精神值歸零，請下班收驚)");
+                            }, 4500);
+                        }, 800);
+                    }
+                };
+                grid.appendChild(tile);
+            }
+        }
+    </script>
+</body>
+</html>

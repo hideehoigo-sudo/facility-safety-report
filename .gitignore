@@ -1,0 +1,8 @@
+logs/*
+outputs/*
+!logs/.gitkeep
+!outputs/.gitkeep
+*.log
+.env
+.DS_Store
+Thumbs.db
